@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power-Up Learning Journey</title>
+
+<style>
+body {
+ background:#1F1F1F;
+ color:white;
+ font-family:Segoe UI,sans-serif;
+ margin:0;
+ padding:30px;
+}
+
+h1 { margin-bottom:10px; }
+
+.progress-container {
+ background:#353535;
+ border-radius:20px;
+ overflow:hidden;
+ margin-bottom:10px;
+}
+
+.progress-bar {
+ height:20px;
+ width:0%;
+ background:#43d18d;
+ transition:.3s;
+}
+
+.progress-text {
+ margin-top:10px;
+ margin-bottom:30px;
+}
+
+.course-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+ gap:20px;
+}
+
+.path-title {
+ grid-column:1/-1;
+ justify-self:start;
+ font-size:18px;
+ font-weight:bold;
+ text-transform:uppercase;
+ letter-spacing:1px;
+ padding:8px 18px;
+ border-radius:6px;
+ margin-top:10px;
+ margin-bottom:0;
+}
+
+.course-card {
+ background:#2a2a2a;
+ border-radius:8px;
+ padding:20px;
+ transition:.2s;
+}
+
+.course-card:hover {
+ transform:translateY(-3px);
+}
+
+.course-card.completed {
+ box-shadow:inset 0 0 0 3px #fff;
+}
+
+.course-number {
+ font-weight:bold;
+ margin-right:5px;
+}
+
+.course-desc {
+ margin-top:8px;
+ font-size:14px;
+ line-height:1.4;
+ opacity:.9;
+}
+
+.actions { margin-top:15px; }
+
+button {
+ background:white;
+ border:none;
+ padding:8px 12px;
+ border-radius:6px;
+ cursor:pointer;
+ margin-right:8px;
+}
+
+button:hover { opacity:.9; }
+
+button:disabled {
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+.completed-label {
+ font-weight:bold;
+ margin-top:10px;
+}
+
+.undo-btn {
+ background:transparent;
+ color:black;
+ border:1px solid black;
+}
+
+.undo-btn:hover {
+ background:rgba(0,0,0,.1);
+}
+
+/* Learning path colors */
+
+.foundations {
+ background:#d36fd6;
+ color:#fff;
+}
+
+.prepare {
+ background:#000;
+ color:#fff;
+ border:1px solid #555;
+}
+
+.brief {
+ background:#4f8fdc;
+ color:#fff;
+}
+
+.build {
+ background:#dbe8f8;
+ color:#000;
+}
+
+.activate {
+ background:#8fe08a;
+ color:#000;
+}
+
+.learn {
+ background:#4fd34a;
+ color:#000;
+}
+
+.foundations .undo-btn,
+.prepare .undo-btn,
+.brief .undo-btn {
+ color:#fff;
+ border-color:#fff;
+}
+
+.build button:not(.undo-btn) {
+ border:1px solid #9bb3d1;
+}
+
+/* Prize draw */
+
+.giveaway {
+ margin-top:40px;
+ background:#1F1F1F;
+ border:2px solid #43d18d;
+ border-radius:12px;
+ padding:25px;
+ max-width:1200px;
+}
+
+.giveaway h2 {
+ margin-top:0;
+ color:#43d18d;
+}
+
+.giveaway p { line-height:1.5; }
+
+.giveaway .small-print {
+ font-size:13px;
+ color:#bdbdbd;
+}
+
+.email-row {
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:15px;
+}
+
+.email-row input[type="email"] {
+ flex:1;
+ min-width:180px;
+ padding:10px;
+ border-radius:6px;
+ border:none;
+ font-size:14px;
+}
+
+.email-row button {
+ background:#43d18d;
+ color:black;
+ font-weight:bold;
+ padding:10px 24px;
+}
+
+.consent {
+ display:flex;
+ gap:8px;
+ align-items:flex-start;
+ margin-top:12px;
+ font-size:13px;
+ color:#bdbdbd;
+}
+
+.giveaway-message {
+ margin-top:12px;
+ font-weight:bold;
+}
+
+.giveaway-message.success { color:#43d18d; }
+.giveaway-message.error { color:#ff6b6b; }
+
+</style>
+</head>
+
+<body>
+
+<h1>🚀 Power-Up Learning Journey</h1>
+
+<p>Marketing Communications Specialist</p>
+
+<div class="progress-container">
+ <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="progress-text" id="progressText">
+ 0% Completed
+</div>
+
+<div class="course-grid" id="courseGrid"></div>
+
+<!-- Prize draw section -->
+
+<div class="giveaway" id="giveaway">
+
+<h2>🏎️ Win a Mercedes-AMG PETRONAS F1 Team cap or T-shirt!</h2>
+
+<p>
+Do you want the chance to win a
+<strong>special Mercedes-AMG PETRONAS F1 Team cap or T-shirt</strong>?
+Finish at least one Power-Up course and add your email below.
+</p>
+
+<p class="small-print">
+Please note: by sharing your email, you agree that it will be
+used only to send you information about the prize draw and
+to contact you if you win.
+
+The prize draw takes place once a month.
+</p>
+
+<div class="email-row">
+
+<input
+ type="email"
+ id="giveawayEmail"
+ placeholder="your.name@signify.com"
+ aria-label="Your email"
+>
+
+<button type="button" id="giveawayButton">
+Join the Prize Draw
+</button>
+
+</div>
+
+<label class="consent">
+
+<input type="checkbox" id="giveawayConsent">
+
+I agree that my email is used only for this prize draw.
+
+</label>
+
+<div
+ class="giveaway-message"
+ id="giveawayMessage"
+ aria-live="polite">
+</div>
+
+</div>
+
+<script>
+
+/* Power Automate connection */
+
+const FLOW_URL =
+"https://0458ee4aa906e0628640d9914f2d48.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/05/workflows/ecd9e16dddfe4cb28cec11c2705c9a1b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=YGFtWY2vntTWYSE2Mx-XGVaYVH9lI1g9NhwIMBDCaq8";
+
+/* Separate progress for this learning path */
+
+const STORAGE_PREFIX = "marketing_communications_course_";
+
+/* Learning journey sections */
+
+const sessionNames = {
+ foundations:"Foundations",
+ prepare:"Prepare",
+ brief:"Brief",
+ build:"Build",
+ activate:"Activate",
+ learn:"Learn"
+};
+
+/* Marketing Communications Specialist learning path */
+
+const courses = [
+
+{
+ id:1,
+ session:"foundations",
+ name:"Power-Up Marketing Fundamentals",
+ desc:"Build a strong foundation in marketing, from understanding audiences and value propositions to creating relevant and consistent communications.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up-Marketing-Fundamentals.aspx"
+},
+
+{
+ id:2,
+ session:"foundations",
+ name:"Power-Up: AI in Marketing - AI Visibility",
+ desc:"Understand how AI is changing the way people discover brands and content, and explore what marketers can do to improve visibility in AI-powered search.",
+ url:""
+},
+
+{
+ id:3,
+ session:"foundations",
+ name:"Power-Up: Search - SEO Basic",
+ desc:"Learn the basics of search engine optimization, keyword research and content optimization to make your marketing content easier to discover.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up%20Search%20-%20SEO%20Basic.aspx"
+},
+
+{
+ id:4,
+ session:"prepare",
+ name:"Power-Up: Market Research in Marketing and Advertising",
+ desc:"Understand how to research audiences, markets and competitors to develop stronger insights and more effective marketing communications.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up%20Market%20Research%20in%20Marketing%20and%20Advertising.aspx?source=FromArticle"
+},
+
+{
+ id:5,
+ session:"brief",
+ name:"Power-Up: Content House - Briefs with Impact",
+ desc:"Learn how to create clear and inspiring creative briefs by defining objectives, audience insights, key messages and creative direction.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up%20Content%20House%20-%20Briefs%20with%20Impact.aspx"
+},
+
+{
+ id:6,
+ session:"build",
+ name:"Power-Up: DMS - Introduction to DMS",
+ desc:"Discover how Digital Marketing Support can help you develop and deliver marketing activities across digital channels, content, SEO and analytics.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up%20Introduction%20to%20DMS.aspx"
+},
+
+{
+ id:7,
+ session:"activate",
+ name:"Quick Data Bites",
+ desc:"Explore short and practical videos that explain important data concepts and help you use marketing data in your daily work.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Small-bites.aspx"
+},
+
+{
+ id:8,
+ session:"activate",
+ name:"Paid Media Domain",
+ desc:"Explore paid media fundamentals, campaign planning, targeting and optimization to improve the effectiveness of digital advertising.",
+ url:""
+},
+
+{
+ id:9,
+ session:"activate",
+ name:"Power-Up: Paid Social Media - General",
+ desc:"Understand the fundamentals of paid social media, from selecting audiences and platforms to campaign execution and performance optimization.",
+ url:""
+},
+
+{
+ id:10,
+ session:"learn",
+ name:"Insights & Analytics: Tool Training section",
+ desc:"Get familiar with marketing analytics tools and learn how to measure campaign performance, interpret results and turn data into actionable insights.",
+ url:"https://share.lighting.com/teams/GlobalBrandMarketing/Power-Up/SitePages/Power-Up%20Insights%20%26%20Analytics%20-%20Adverity%20for%20Business%20users.aspx"
+}
+
+];
+
+/* Course display */
+
+const courseGrid = document.getElementById("courseGrid");
+
+function getCompletedCourses() {
+
+ return courses.filter(
+  c => localStorage.getItem(STORAGE_PREFIX + c.id) === "completed"
+ );
+
+}
+
+function createCourses() {
+
+ courseGrid.replaceChildren();
+
+ let lastSession = "";
+
+ courses.forEach(course => {
+
+  if(course.session !== lastSession) {
+
+   const title = document.createElement("div");
+
+   title.className = "path-title " + course.session;
+
+   title.textContent = sessionNames[course.session];
+
+   courseGrid.appendChild(title);
+
+   lastSession = course.session;
+
+  }
+
+  const completed =
+   localStorage.getItem(STORAGE_PREFIX + course.id) === "completed";
+
+  const card = document.createElement("div");
+
+  card.className =
+   "course-card " +
+   course.session +
+   (completed ? " completed" : "");
+
+  const heading = document.createElement("div");
+
+  heading.textContent =
+   (completed ? "✅ " : "⬜ ") +
+   course.id + ". " + course.name;
+
+  card.appendChild(heading);
+
+  const desc = document.createElement("div");
+
+  desc.className = "course-desc";
+
+  desc.textContent = course.desc;
+
+  card.appendChild(desc);
+
+  const actions = document.createElement("div");
+
+  actions.className = "actions";
+
+  /* Start course button */
+
+  const start = document.createElement("button");
+
+  start.type = "button";
+
+  start.textContent =
+   course.url ? "Start Course" : "Link to be added";
+
+  start.disabled = !course.url;
+
+  if(course.url) {
+
+   start.addEventListener("click", () => {
+
+    window.open(course.url, "_blank", "noopener");
+
+   });
+
+  }
+
+  actions.appendChild(start);
+
+  /* Complete / Undo */
+
+  const toggle = document.createElement("button");
+
+  toggle.type = "button";
+
+  toggle.textContent =
+   completed ? "↩ Undo" : "Mark Complete";
+
+  if(completed) {
+   toggle.className = "undo-btn";
+  }
+
+  toggle.addEventListener("click", () => {
+
+   if(completed) {
+
+    localStorage.removeItem(STORAGE_PREFIX + course.id);
+
+   } else {
+
+    localStorage.setItem(
+     STORAGE_PREFIX + course.id,
+     "completed"
+    );
+
+   }
+
+   createCourses();
+
+  });
+
+  actions.appendChild(toggle);
+
+  if(completed) {
+
+   const label = document.createElement("div");
+
+   label.className = "completed-label";
+
+   label.textContent = "Completed";
+
+   actions.appendChild(label);
+
+  }
+
+  card.appendChild(actions);
+
+  courseGrid.appendChild(card);
+
+ });
+
+ updateProgress();
+
+ updateGiveawayState();
+
+}
+
+/* Progress tracking */
+
+function updateProgress() {
+
+ const completed = getCompletedCourses().length;
+
+ const percentage =
+  Math.round(completed / courses.length * 100);
+
+ document.getElementById("progressBar").style.width =
+  percentage + "%";
+
+ document.getElementById("progressText").textContent =
+  "✅ " + completed +
+  " of " + courses.length +
+  " completed (" + percentage + "%)";
+
+}
+
+/* Prize draw activation */
+
+function updateGiveawayState() {
+
+ const hasCompleted =
+  getCompletedCourses().length > 0;
+
+ const button =
+  document.getElementById("giveawayButton");
+
+ const message =
+  document.getElementById("giveawayMessage");
+
+ button.disabled = !hasCompleted;
+
+ if(!hasCompleted) {
+
+  message.className = "giveaway-message";
+
+  message.textContent =
+   "Complete at least one course to unlock the prize draw.";
+
+ } else if(
+  message.textContent.startsWith("Complete at least")
+ ) {
+
+  message.textContent = "";
+
+ }
+
+}
+
+function showGiveawayMessage(text,type) {
+
+ const message =
+  document.getElementById("giveawayMessage");
+
+ message.className =
+  "giveaway-message " + type;
+
+ message.textContent = text;
+
+}
+
+/* Submit prize draw entry */
+
+async function submitGiveaway() {
+
+ const completedCourses = getCompletedCourses();
+
+ const emailInput =
+  document.getElementById("giveawayEmail");
+
+ const consent =
+  document.getElementById("giveawayConsent");
+
+ const button =
+  document.getElementById("giveawayButton");
+
+ const email =
+  emailInput.value.trim().toLowerCase();
+
+ if(completedCourses.length === 0) {
+
+  showGiveawayMessage(
+   "Complete at least one course to join the prize draw.",
+   "error"
+  );
+
+  return;
+
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+  showGiveawayMessage(
+   "Please enter a valid email address.",
+   "error"
+  );
+
+  return;
+
+ }
+
+ if(!consent.checked) {
+
+  showGiveawayMessage(
+   "Please tick the box to agree before joining.",
+   "error"
+  );
+
+  return;
+
+ }
+
+ button.disabled = true;
+
+ try {
+
+  const response = await fetch(FLOW_URL, {
+
+   method:"POST",
+
+   headers:{
+    "Content-Type":"application/json"
+   },
+
+   body:JSON.stringify({
+
+    userEmail:email,
+
+    courseId:completedCourses.length,
+
+    courseName:completedCourses
+     .map(c => c.name)
+     .join("; "),
+
+    status:"Prize Draw Entry"
+
+   })
+
+  });
+
+  if(response.ok) {
+
+   showGiveawayMessage(
+    "🎉 You're in! Good luck in this month's prize draw.",
+    "success"
+   );
+
+   emailInput.value = "";
+
+   consent.checked = false;
+
+  } else {
+
+   console.error(await response.text());
+
+   showGiveawayMessage(
+    "Something went wrong. Please try again later.",
+    "error"
+   );
+
+  }
+
+ } catch(error) {
+
+  console.error(error);
+
+  showGiveawayMessage(
+   "Something went wrong. Please try again later.",
+   "error"
+  );
+
+ } finally {
+
+  button.disabled =
+   getCompletedCourses().length === 0;
+
+ }
+
+}
+
+document
+ .getElementById("giveawayButton")
+ .addEventListener("click",submitGiveaway);
+
+createCourses();
+
+</script>
+
+</body>
+</html>
